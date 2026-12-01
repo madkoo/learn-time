@@ -11,7 +11,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; }
 body.high-contrast { --ink: #000; --hour: #002674; --minute: #762700; --board: #fff; color: #000; background: #fff; }
-#app { max-width: 1020px; margin: auto; padding: 24px 24px 24px; }
+#app { max-width: 1020px; margin: auto; padding: 24px; }
 header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 18px; }
 h1 { font-size: clamp(1.7rem, 4vw, 2.4rem); letter-spacing: -.045em; margin: 0; }
 header p { margin: 0; }
@@ -40,15 +40,10 @@ svg text { font-size: 25px; font-weight: 700; text-anchor: middle; dominant-base
 .hour { fill: var(--hour); }
 .minute { stroke: var(--minute); stroke-width: 9; stroke-linecap: round; }
 .hub { fill: var(--ink); }
-/* Native gesture arbitration needs an HTML layout box, not an SVG stroke.
-   Only these hand-sized boxes suppress scrolling; the surface stays scrollable. */
 .hand-target { position: absolute; inset: 0; pointer-events: none; }
 .hit { position: absolute; left: calc(50% - 26px); width: 52px; pointer-events: none; }
-#hour-target .hit { top: 29.375%; height: 23.75%; }
-#minute-target .hit { top: 15.3125%; height: 40.3125%; }
-/* Keep the small targets rotating about the clock center, not their full overlay. */
-#hour-target .hit { transform-origin: 50% 86.8421%; }
-#minute-target .hit { transform-origin: 50% 86.0465%; }
+#hour-target .hit { top: 29.375%; height: 23.75%; transform-origin: 50% 86.8421%; }
+#minute-target .hit { top: 15.3125%; height: 40.3125%; transform-origin: 50% 86.0465%; }
 .draggable .hit { pointer-events: auto; cursor: grab; touch-action: none; }
 .hub-mask { position: absolute; left: 43.75%; top: 43.75%; width: 12.5%; height: 12.5%; clip-path: circle(50%); }
 .grab-cue { fill: white; stroke: var(--ink); stroke-width: 2; pointer-events: none; }
@@ -80,8 +75,10 @@ svg text { font-size: 25px; font-weight: 700; text-anchor: middle; dominant-base
 .minute-key { height: 22px; width: 5px; background: var(--minute); }
 #drag-tip { font-size: .9rem; margin-bottom: 0; }
 h2 { font-size: 1.65rem; margin: 0 0 8px; letter-spacing: -.025em; }
+h3 { font-size: 1.1rem; margin: 12px 0 6px; }
 #instruction { line-height: 1.5; margin: 0 0 16px; max-width: 35ch; }
 .readout { font-size: clamp(2rem, 15vw, 3.4rem); font-weight: 700; font-variant-numeric: tabular-nums; margin: 12px 0 20px; }
+.spoken { font-size: 1.15rem; font-weight: 700; margin: -8px 0 16px; min-height: 1.5em; }
 .practice { grid-area: practice; min-width: 0; }
 fieldset { margin: 0 0 16px; border: 0; padding: 0; display: flex; gap: 10px; min-width: 0; flex-wrap: wrap; }
 legend { margin-bottom: 8px; font-weight: 700; }
@@ -99,6 +96,83 @@ details label[for="stage"] { display: block; margin: 12px 0 8px; }
 select { min-width: 0; max-width: 100%; width: 100%; background: #fff; border: 2px solid #7586a0; border-radius: 8px; padding: 8px; }
 details p { font-size: .9rem; line-height: 1.5; }
 [hidden] { display: none !important; }
+
+.mission-panel, .mission-complete { background: var(--board); border-radius: 24px; padding: 20px 24px; margin: 0 0 16px; }
+.mission-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mission-heading p { margin: 4px 0; line-height: 1.45; }
+#mission-reset-note:empty { display: none; }
+#mission-path { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; list-style: none; margin: 16px 0 0; padding: 0; }
+#mission-path li { display: flex; min-width: 0; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 8px 3px; border: 2px solid #7586a0; border-radius: 12px; background: #fff; text-align: center; }
+#mission-path li.complete { border-color: #3b7257; }
+#mission-path li.current { border: 3px solid var(--ink); box-shadow: 0 0 0 2px #ffd84d; }
+#mission-path li.upcoming { border-style: dashed; }
+.stop-marker { min-height: 1.4em; font-weight: 700; }
+.stop-name { max-width: 100%; font-size: .88rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.stop-state { font-size: .75rem; line-height: 1.2; }
+.mission-complete h2 { margin-top: 0; }
+.mission-complete > p { line-height: 1.5; }
+.scene {
+  position: relative; display: flex; align-items: flex-end; gap: 12px; height: 150px; padding: 12px 16px; margin-bottom: 16px;
+  border-radius: 24px; overflow: hidden; border: 2px solid var(--ink); background: linear-gradient(var(--sky-a), var(--sky-b));
+}
+[data-daypart="morning"] { --sky-a: #ffcf9f; --sky-b: #fff1cf; --hill-a: #8fcf8f; --hill-b: #6bb56b; }
+[data-daypart="day"] { --sky-a: #6fbcf5; --sky-b: #d6efff; --hill-a: #7fd18a; --hill-b: #4fae5b; }
+[data-daypart="evening"] { --sky-a: #f08a5d; --sky-b: #ffd49b; --hill-a: #8a9a6a; --hill-b: #667a4e; }
+[data-daypart="night"] { --sky-a: #1a2a5e; --sky-b: #4a5fa8; --hill-a: #2b4a5a; --hill-b: #1d3646; }
+.sky-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stars { fill: #fff; opacity: 0; }
+.scene[data-stars="true"] .stars { opacity: 1; }
+.sky-bodies span { position: absolute; left: var(--x, 50%); top: var(--y, 40%); width: 40px; height: 40px; transform: translate(-50%, -50%); }
+.sky-bodies svg { width: 100%; height: 100%; }
+.sun-body circle { fill: #ffcc33; stroke: #c77800; stroke-width: 2; }
+.sun-body path { stroke: #c77800; stroke-width: 3; stroke-linecap: round; }
+.moon-body circle { fill: #f4f1de; stroke: #8f8a66; stroke-width: 1.5; }
+.moon-body .crater { fill: #d9d4b5; stroke: none; }
+.scene[data-body="sun"] .moon-body, .scene[data-body="moon"] .sun-body { display: none; }
+.hill.far { fill: var(--hill-a); }
+.hill.near { fill: var(--hill-b); }
+.house rect { fill: #f5e6d3; stroke: #5b4636; stroke-width: 2; }
+.house .roof { fill: #b5523b; stroke: #5b4636; stroke-width: 2; }
+.house .window { fill: #7fb7e6; }
+.scene[data-lit="true"] .house .window, .scene[data-success="true"] .house .window { fill: #ffd84d; }
+.tock-wrap { position: relative; z-index: 1; flex: none; }
+#tock-says { position: relative; z-index: 1; flex: 1; max-width: 34rem; max-height: 126px; overflow: auto; margin: 0 0 12px; padding: 10px 14px; background: #fff; color: #172e53;
+  border: 2px solid #172e53; border-radius: 16px; font-weight: 700; line-height: 1.4; }
+#tock-says::before { content: ""; position: absolute; left: -9px; bottom: 16px; width: 14px; height: 14px; background: #fff;
+  border-left: 2px solid #172e53; border-bottom: 2px solid #172e53; transform: rotate(45deg); }
+.tock { width: 96px; height: 112px; display: block; overflow: visible; }
+.tock .owl { fill: #b8793e; stroke: #172e53; stroke-width: 3; stroke-linejoin: round; }
+.tock .belly { fill: #f6e3c4; stroke: #172e53; stroke-width: 2; }
+.tock .belly-lines { fill: none; stroke: #b8793e; stroke-width: 2; stroke-linecap: round; }
+.tock .eye-white { fill: #fff; stroke: #172e53; stroke-width: 2.5; }
+.tock .pupil { fill: #172e53; }
+.tock .shine { fill: #fff; }
+.tock .beak { fill: #f2a900; stroke: #172e53; stroke-width: 2; stroke-linejoin: round; }
+.tock .feet { stroke: #f2a900; stroke-width: 5; stroke-linecap: round; fill: none; }
+.tock .brow { fill: none; stroke: #172e53; stroke-width: 3; stroke-linecap: round; opacity: 0; }
+.tock[data-mood="think"] .brow { opacity: 1; }
+.tock[data-mood="think"] .tock-head { transform: rotate(-9deg); transform-origin: 60px 80px; }
+.tock .wing, .tock .tock-head { transition: transform .25s ease-out; }
+.tock[data-mood="cheer"] .wing-l { transform: rotate(40deg); }
+.tock[data-mood="cheer"] .wing-r { transform: rotate(-40deg); }
+.tock[data-mood="cheer"] .tock-body { animation: hop .5s ease-out 1; }
+@keyframes hop { 40% { transform: translateY(-8px); } }
+.try-this { max-width: 36rem; margin: 14px 0 0; padding: 12px 16px; border-left: 4px solid var(--hour); background: #fff; }
+.try-this h3 { margin-top: 0; }
+.try-this ul { margin: 6px 0 0; padding-left: 22px; line-height: 1.5; }
+body.high-contrast .scene { background: #fff; border-width: 3px; border-color: #000; }
+body.high-contrast .scene[data-daypart="night"] { background: #000; }
+body.high-contrast .hill { fill: none; stroke: #000; stroke-width: 2; }
+body.high-contrast .scene[data-daypart="night"] .hill { stroke: #fff; }
+body.high-contrast .mission-panel, body.high-contrast .mission-complete { border: 2px solid #000; }
+@media (forced-colors: active) {
+  #mission-path li.current, #mission-path li.complete { outline: 2px solid Highlight; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tock .wing, .tock .tock-head { transition: none; }
+  .tock[data-mood="cheer"] .tock-body { animation: none; }
+}
+
 @media (max-width: 680px) {
   #app { padding: 16px 12px 24px; }
   header { gap: 4px 10px; }
@@ -112,4 +186,13 @@ details p { font-size: .9rem; line-height: 1.5; }
   #clock-surface { max-width: 320px; }
   .task-intro, .practice { text-align: left; }
   footer { flex-direction: column; gap: 6px; }
+  .mission-panel, .mission-complete { padding: 16px 12px; }
+  .mission-heading { align-items: flex-start; }
+  #mission-path { gap: 4px; }
+  #mission-path li { padding: 7px 2px; }
+  .stop-name { font-size: .76rem; }
+  .stop-state { font-size: .68rem; }
+  .scene { height: 176px; padding: 10px 12px; gap: 8px; }
+  .tock { width: 72px; height: 84px; }
+  #tock-says { font-size: .95rem; }
 }

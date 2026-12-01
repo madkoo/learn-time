@@ -38,13 +38,28 @@ export function question(step: number, previous: number): number {
 }
 
 export function choices(target: number, step: number): number[] {
-  const values = new Set([target, normalize(target + 60), normalize(target - 60), normalize(target + step)]);
-  const shuffled = [...values];
+  const shuffled = [...new Set([target, normalize(target + 60), normalize(target - 60), normalize(target + step)])];
   for (let i = shuffled.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    [shuffled[i], shuffled[j]] = [shuffled[j]!, shuffled[i]!];
   }
   return shuffled;
+}
+
+export type Daypart = 'morning' | 'day' | 'evening' | 'night';
+/** Part of the day for a 24-hour minute value (0-1439). */
+export function daypart(minutes24: number): Daypart {
+  const hour = Math.floor((((Math.round(minutes24) % 1440) + 1440) % 1440) / 60);
+  if (hour >= 5 && hour < 12) return 'morning';
+  if (hour >= 12 && hour < 17) return 'day';
+  if (hour >= 17 && hour < 20) return 'evening';
+  return 'night';
+}
+
+/** Minutes moved between two 12-hour clock times, taking the shorter way round. */
+export function travel(from: number, to: number): number {
+  const d = Math.abs(normalize(to) - normalize(from));
+  return Math.min(d, 720 - d);
 }
 
 export function feedback(answer: number, target: number): 'correct' | 'hourHint' | 'minuteHint' {
