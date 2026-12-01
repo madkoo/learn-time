@@ -51,6 +51,7 @@ test('missions alternate Read and Set; revealed answers are replaced; completing
   const firstAnswer = await page.locator(`#choices button[data-answer="${firstTarget}"]`).getAttribute('data-digital');
   expect(firstAnswer).toBe('7:00');
   await page.locator(`#choices button[data-answer]:not([data-answer="${firstTarget}"])`).first().click();
+  await expect(page.locator('#status')).toContainText(/short hour hand|long minute hand/);
   await expect(page.locator('#success')).toBeHidden();
   await expect(page.locator('#reveal')).toBeVisible();
   await page.locator('#reveal').click();
@@ -58,6 +59,7 @@ test('missions alternate Read and Set; revealed answers are replaced; completing
   await expect(page.locator('#next')).toHaveText('Try another clock');
   await expect(page.locator('#mission-path li[aria-current="step"]')).toHaveCount(1);
   await page.locator('#next').click();
+  await expect(page.locator('#task')).toBeFocused();
 
   const replacement = await targetFromClock(page);
   expect(replacement).not.toBe(firstTarget);
@@ -124,8 +126,8 @@ test('Explore prompts are optional, dismissible, and explain discoveries from bu
   await page.locator('[data-step="60"]').click();
   await expect(page.locator('#status')).toContainText('One hour passed');
 
-  await page.locator('[data-mode="set"]').click();
   await page.locator('[data-mode="explore"]').click();
+  await page.locator('#clock').scrollIntoViewIfNeeded();
   const start = await point(page, 180);
   const end = await point(page, 360);
   await page.mouse.move(start.x, start.y);
@@ -152,7 +154,7 @@ test('language changes preserve a mission question; the path remains accessible 
   });
   await expect(page.locator('#reveal')).toBeFocused();
   await expect(page.locator('html')).toHaveAttribute('lang', 'et');
-  await expect(page.locator('#status')).toContainText('Veel mitte päris');
+  await expect(page.locator('#status')).toContainText(/tuniosutit|minutiosutit/);
   expect(await targetFromClock(page)).toBe(target);
   expect(await page.locator('#choices button').evaluateAll(nodes =>
     nodes.map(node => (node as HTMLButtonElement).dataset.answer))).toEqual(choices);

@@ -112,7 +112,7 @@ app.innerHTML = `
   </section>
   <section class="workbench" aria-labelledby="task">
     <div class="task-intro">
-      <h2 id="task">Make the hands move.</h2>
+      <h2 id="task" tabindex="-1">Make the hands move.</h2>
       <p id="instruction">Watch how the short hand moves as the minutes go by.</p>
       <div id="try-this" class="try-this" hidden>
         <h3 data-text="tryThis"></h3>
@@ -340,7 +340,7 @@ function draw() {
   minuteTarget.classList.toggle('active-target', drag?.hand === 'minute');
   check.hidden = mode !== 'set' || solved;
   reveal.hidden = mode === 'explore' || outcome !== 'incorrect';
-  next.hidden = mode === 'explore' || !(outcome === 'correct' || outcome === 'revealed');
+  next.hidden = mode === 'explore' || (activity === 'missions' && !(outcome === 'correct' || outcome === 'revealed'));
   next.classList.toggle('primary', outcome === 'correct');
   next.textContent = activity === 'missions'
     ? outcome === 'revealed' ? t.tryAnotherClock : t.continue
@@ -380,7 +380,9 @@ function localize() {
   });
   document.querySelectorAll<HTMLElement>('[data-label]').forEach(node => {
     const label = t[node.dataset.label as TextKey];
-    node.setAttribute('aria-label', label);
+    node.setAttribute('aria-label', node instanceof HTMLButtonElement
+      ? `${node.textContent} (${label})`
+      : label);
   });
   element('#language', HTMLSelectElement).value = language;
   const stageSelect = element('#stage', HTMLSelectElement);
@@ -427,6 +429,10 @@ function makeChoices() {
 }
 
 function newActivity() {
+  const moveFocusToTask = activity === 'missions' && (
+    document.activeElement === next ||
+    element('#mission-complete', HTMLElement).contains(document.activeElement)
+  );
   cancelDrag();
   clearOutcome();
   options.replaceChildren();
@@ -456,6 +462,7 @@ function newActivity() {
   options.hidden = mode !== 'read';
   if (mode === 'read') makeChoices();
   localize();
+  if (moveFocusToTask) element('#task', HTMLElement).focus();
 }
 
 function beginMission(selectedStage = stage, reset = false) {
