@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { angleDelta, choices, clock, feedback, handPositions, normalize, question, stages } from './time';
+import { angleDelta, choices, clock, daypart, feedback, handPositions, normalize, question, stages, travel } from './time';
 
 describe('clock model', () => {
   it.each([
@@ -42,5 +42,17 @@ describe('clock model', () => {
       expect(options.filter(t => t === target)).toHaveLength(1);
       previous = target;
     }
+  });
+});
+
+describe('time helpers', () => {
+  it.each([[0, 'night'], [299, 'night'], [300, 'morning'], [719, 'morning'], [720, 'day'],
+    [1019, 'day'], [1020, 'evening'], [1199, 'evening'], [1200, 'night'], [1439, 'night'], [1440, 'night']])(
+    'places minute %i of the day in %s', (t, part) => expect(daypart(t)).toBe(part));
+  it('measures travel the short way round, across 12', () => {
+    expect(travel(475, 480)).toBe(5);
+    expect(travel(0, 719)).toBe(1);
+    expect(travel(0, 60)).toBe(60);
+    expect(travel(100, 100)).toBe(0);
   });
 });

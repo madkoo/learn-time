@@ -1,6 +1,11 @@
 import { expect, test, type Page, type CDPSession } from '@playwright/test';
 import { clock } from '../src/time';
 
+async function gotoEnglish(page: Page) {
+  await page.goto('/?free');
+  await page.locator('#language').selectOption('en');
+}
+
 async function target(page: Page) {
   const rotation = await page.locator('#hour-hand').getAttribute('transform');
   return Math.round(Number(rotation?.match(/rotate\(([\d.]+)/)?.[1]) * 2);
@@ -39,7 +44,7 @@ async function rewardCount(page: Page) {
 }
 
 test('correct and revealed are distinct; rewards are local, brief and not duplicated', async ({ page }) => {
-  await page.goto('/');
+  await gotoEnglish(page);
   await watchRewards(page);
   await page.locator('[data-mode="read"]').click();
   const answer = clock(await target(page)).digital;
@@ -80,7 +85,7 @@ test('correct and revealed are distinct; rewards are local, brief and not duplic
 
 test('reduced motion keeps static success without a burst', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
+  await gotoEnglish(page);
   await watchRewards(page);
   await page.locator('[data-mode="set"]').click();
   await page.locator('[data-step="-60"]').click();
@@ -91,23 +96,22 @@ test('reduced motion keeps static success without a burst', async ({ page }) => 
 });
 
 for (const locale of ['et', 'et-EE', 'en-GB']) {
-  test(`first preferred locale ${locale} is detected and reload resets override`, async ({ browser }) => {
+  test(`initial language is Estonian with browser locale ${locale}`, async ({ browser }) => {
     const context = await browser.newContext({ locale });
     const page = await context.newPage();
-    await page.goto('/');
-    const language = locale.startsWith('et') ? 'et' : 'en';
-    await expect(page.locator('html')).toHaveAttribute('lang', language);
-    await expect(page).toHaveTitle(language === 'et' ? 'Õpime kella' : 'Time to learn');
-    await page.locator('#language').selectOption(language === 'et' ? 'en' : 'et');
+    await page.goto('/?free');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'et');
+    await expect(page).toHaveTitle('Õpime kella');
+    await page.locator('#language').selectOption('en');
     await page.reload();
-    await expect(page.locator('#language')).toHaveValue(language);
+    await expect(page.locator('#language')).toHaveValue('et');
     await context.close();
   });
 }
 
 for (const outcome of ['unanswered', 'incorrect', 'correct', 'revealed']) {
   test(`language switch preserves Read ${outcome}, preferences, choices and focus`, async ({ page }) => {
-    await page.goto('/');
+    await gotoEnglish(page);
     await page.locator('summary').click();
     await page.locator('#stage').selectOption('3');
     await page.locator('#hints').uncheck();
@@ -158,7 +162,7 @@ async function point(page: Page, angle: number, radius: number) {
 
 for (const outcome of ['incorrect', 'revealed', 'correct']) {
   test(`Set ${outcome} retains its target, attempt and hint when switching languages`, async ({ page }) => {
-    await page.goto('/');
+    await gotoEnglish(page);
     await page.locator('[data-mode="set"]').click();
     await page.locator('#check').click();
     if (outcome === 'revealed') await page.locator('#reveal').click();
@@ -191,7 +195,7 @@ for (const viewport of [{ width: 1024, height: 768 }, { width: 320, height: 568 
       const page = await context.newPage();
       const cdp = await context.newCDPSession(page);
       await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true });
-      await page.goto('/');
+      await gotoEnglish(page);
       await page.locator('summary').click();
       await page.locator('#stage').selectOption('3');
       await page.locator('#clock').scrollIntoViewIfNeeded();
@@ -257,7 +261,7 @@ test('real touch: both hands at all stages, overlap, rollover, capture, extra fi
   const context = await browser.newContext({ hasTouch: true, viewport: { width: 320, height: 568 } });
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
-  await page.goto('/');
+  await gotoEnglish(page);
   // Native swipe in the page margin, outside all hand targets, still scrolls.
   await touch(cdp, 'touchStart', [{ x: 5, y: 450 }]);
   for (const y of [400, 350, 300, 250, 200]) await touch(cdp, 'touchMove', [{ x: 5, y }]);
@@ -343,7 +347,7 @@ test('real touch: both hands at all stages, overlap, rollover, capture, extra fi
 });
 
 test('language change and Escape cancel a successful Set drag without repeating reward', async ({ page }) => {
-  await page.goto('/');
+  await gotoEnglish(page);
   await page.locator('[data-mode="set"]').click();
   await page.locator('[data-step="-60"]').click();
   await watchRewards(page);
@@ -372,7 +376,7 @@ test('language change and Escape cancel a successful Set drag without repeating 
 });
 
 test('Estonian narrow and enlarged layout keeps hand targets and keyboard alternatives', async ({ page }) => {
-  await page.goto('/');
+  await gotoEnglish(page);
   await page.setViewportSize({ width: 320, height: 568 });
   await page.locator('#language').selectOption('et');
   await page.locator('summary').click();

@@ -15,7 +15,8 @@ async function readTarget(page: Page) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?free');
+  await page.locator('#language').selectOption('en');
 });
 
 test('Explore keeps displays synchronized at transitions and rollovers', async ({ page }) => {
@@ -155,12 +156,13 @@ test('accessible states, reduced motion, narrow reflow and no third-party reques
     if (new URL(request.url()).origin !== 'http://127.0.0.1:5173') external.push(request.url());
   });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
+  await page.goto('/?free');
+  await page.locator('#language').selectOption('en');
   await page.setViewportSize({ width: 320, height: 568 });
   await page.getByLabel('Higher contrast').check();
   for (const contrast of [false, true]) {
     await page.getByLabel('Higher contrast').setChecked(contrast);
-    for (const mode of ['Explore', 'Read the clock', 'Set the clock']) {
+    for (const mode of ['Explore', 'Read the clock', 'Set the clock', 'Missions']) {
       await page.getByRole('button', { name: mode, exact: true }).click();
       // shortcut: Firefox Axe scans crash in CI; re-enable its audit when that browser issue is resolved.
       if (test.info().project.name !== 'firefox') {
