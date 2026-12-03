@@ -20,6 +20,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('Explore keeps displays synchronized at transitions and rollovers', async ({ page }) => {
+  await expect(page.locator('[data-step="-60"]')).toHaveAttribute('aria-label', /^-1 hour/);
+  await expect(page.locator('[data-step="60"]')).toHaveAttribute('aria-label', /^\+1 hour/);
   await selectStage(page, 2);
   const forward = page.getByRole('button', { name: /Forward 5 minutes/ });
   for (let i = 0; i < 5; i++) await forward.click();
@@ -46,6 +48,7 @@ for (const [index, stage] of stages.entries()) {
   test(`Read and Set allow retries and completion: ${stage.step}-minute steps`, async ({ page }) => {
     await selectStage(page, index);
     await page.getByRole('button', { name: 'Read the clock', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Next clock' })).toBeVisible();
     const target = await readTarget(page);
     const answer = clock(target).digital;
     await expect(page.locator('#readout')).toBeHidden();
@@ -54,6 +57,7 @@ for (const [index, stage] of stages.entries()) {
     const wrong = page.locator('#choices button').filter({ hasNotText: answer }).first();
     await wrong.click();
     await expect(page.getByRole('status')).not.toBeEmpty();
+    await expect(page.getByRole('button', { name: 'Next clock' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Show me' })).toBeVisible();
     await page.locator('#choices').getByRole('button', { name: answer, exact: true }).click();
     await expect(page.locator('#readout')).toHaveText(answer);
@@ -62,6 +66,7 @@ for (const [index, stage] of stages.entries()) {
     expect(await readTarget(page)).not.toBe(target);
 
     await page.getByRole('button', { name: 'Set the clock', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Next clock' })).toBeVisible();
     const setTarget = await page.locator('#readout').textContent();
     await page.getByRole('button', { name: 'Check my clock' }).click();
     await expect(page.getByRole('status')).toContainText('short hour hand');
