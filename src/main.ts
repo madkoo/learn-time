@@ -380,7 +380,8 @@ function localize() {
   });
   document.querySelectorAll<HTMLElement>('[data-label]').forEach(node => {
     const label = t[node.dataset.label as TextKey];
-    node.setAttribute('aria-label', label);
+    node.setAttribute('aria-label', node instanceof HTMLButtonElement && node.dataset.text
+      ? `${node.textContent} (${label})` : label);
   });
   element('#language', HTMLSelectElement).value = language;
   const stageSelect = element('#stage', HTMLSelectElement);

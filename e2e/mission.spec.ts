@@ -126,13 +126,16 @@ test('Explore prompts are optional, dismissible, and explain discoveries from bu
 
   await page.locator('[data-mode="set"]').click();
   await page.locator('[data-mode="explore"]').click();
-  const start = await point(page, 180);
-  const end = await point(page, 360);
+  const rotation = await page.locator('#minute-hand').getAttribute('transform');
+  const angle = Number(rotation?.match(/rotate\(([\d.]+)/)?.[1]);
+  expect([0, 180]).toContain(angle);
+  const start = await point(page, angle);
+  const end = await point(page, angle + 180);
   await page.mouse.move(start.x, start.y);
   await page.mouse.down();
   await page.mouse.move(end.x, end.y, { steps: 10 });
   await page.mouse.up();
-  await expect(page.locator('#status')).toContainText('long hand is on 12');
+  await expect(page.locator('#status')).toContainText(`long hand is on ${angle === 180 ? '12' : '6'}`);
   expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
 });
 
@@ -152,7 +155,7 @@ test('language changes preserve a mission question; the path remains accessible 
   });
   await expect(page.locator('#reveal')).toBeFocused();
   await expect(page.locator('html')).toHaveAttribute('lang', 'et');
-  await expect(page.locator('#status')).toContainText('Veel mitte päris');
+  await expect(page.locator('#status')).toContainText('Vaata lühikest tunniosutit');
   expect(await targetFromClock(page)).toBe(target);
   expect(await page.locator('#choices button').evaluateAll(nodes =>
     nodes.map(node => (node as HTMLButtonElement).dataset.answer))).toEqual(choices);
