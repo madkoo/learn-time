@@ -126,6 +126,7 @@ test('Explore prompts are optional, dismissible, and explain discoveries from bu
 
   await page.locator('[data-mode="set"]').click();
   await page.locator('[data-mode="explore"]').click();
+  await page.locator('#clock').scrollIntoViewIfNeeded();
   const rotation = await page.locator('#minute-hand').getAttribute('transform');
   const angle = Number(rotation?.match(/rotate\(([\d.]+)/)?.[1]);
   expect([0, 180]).toContain(angle);
