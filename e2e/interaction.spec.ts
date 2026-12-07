@@ -128,14 +128,16 @@ for (const outcome of ['unanswered', 'incorrect', 'correct', 'revealed']) {
     const rewards = await rewardCount(page);
     // Dispatch a native change while another control has focus: relabeling must
     // not replace any focused node (including a selected answer).
-    await page.locator('#next').focus();
+    const focused = outcome === 'unanswered' || outcome === 'incorrect'
+      ? page.locator('#choices button').first() : page.locator('#next');
+    await focused.focus();
     for (const language of ['et', 'en']) {
       await page.locator('#language').evaluate((el, value) => {
         (el as HTMLSelectElement).value = value;
         el.dispatchEvent(new Event('change', { bubbles: true }));
       }, language);
       expect(await state(page)).toEqual(before);
-      await expect(page.locator('#next')).toBeFocused();
+      await expect(focused).toBeFocused();
       expect(await rewardCount(page)).toBe(rewards);
       await expect(page.locator('html')).toHaveAttribute('lang', language);
       if (outcome === 'unanswered' || outcome === 'incorrect') {

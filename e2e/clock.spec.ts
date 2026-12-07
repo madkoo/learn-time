@@ -114,6 +114,7 @@ test('visual hints identify the relevant hand and respect the hint setting', asy
   await expect(page.locator('#hour-hand')).toHaveClass(/hint-hand/);
   await expect(page.locator('#readout')).toBeHidden();
   await expect(page.getByRole('img')).not.toHaveAttribute('aria-label', /Clock showing/);
+  await page.getByRole('button', { name: 'Show me' }).click();
   await page.getByRole('button', { name: 'Next clock' }).click();
   await expect(page.locator('.hint-hand, .hint-key')).toHaveCount(0);
 });
@@ -157,6 +158,12 @@ test('accessible states, reduced motion, narrow reflow and no third-party reques
   });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/?free');
+  await page.locator('#language').selectOption('en');
+  await expect(page.locator('[data-step="-60"]')).toHaveAccessibleName('-1 hour (Back one hour)');
+  await expect(page.locator('[data-step="60"]')).toHaveAccessibleName('+1 hour (Forward one hour)');
+  await page.locator('#language').selectOption('et');
+  await expect(page.locator('[data-step="-60"]')).toHaveAccessibleName('-1 tund (Üks tund tagasi)');
+  await expect(page.locator('[data-step="60"]')).toHaveAccessibleName('+1 tund (Üks tund edasi)');
   await page.locator('#language').selectOption('en');
   await page.setViewportSize({ width: 320, height: 568 });
   await page.getByLabel('Higher contrast').check();
