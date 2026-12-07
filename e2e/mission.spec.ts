@@ -148,7 +148,8 @@ test('language changes preserve a mission question; the path remains accessible 
   const target = await targetFromClock(page);
   const choices = await page.locator('#choices button').evaluateAll(nodes =>
     nodes.map(node => (node as HTMLButtonElement).dataset.answer));
-  await page.locator(`#choices button[data-answer]:not([data-answer="${target}"])`).first().click();
+  await page.locator(`#choices button[data-answer="${(target + 60) % 720}"]`).click();
+  await expect(page.locator('#status')).toContainText('Look at the short hour hand');
   await page.locator('#reveal').focus();
   await page.locator('#language').evaluate(element => {
     (element as HTMLSelectElement).value = 'et';
